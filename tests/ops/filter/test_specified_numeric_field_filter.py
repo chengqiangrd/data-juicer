@@ -21,6 +21,27 @@ class SpecifiedNumericFieldFilterTest(DataJuicerTestCaseBase):
         res_list = dataset.to_list()
         self.assertEqual(res_list, target_list)
 
+    def test_large_integer_range_boundaries(self):
+        threshold = 1_710_000_000_000_000_000
+        rows = [
+            {'event': {'timestamp_ns': threshold - 1}},
+            {'event': {'timestamp_ns': threshold}},
+            {'event': {'timestamp_ns': threshold + 1}},
+        ]
+        dataset = Dataset.from_list(rows)
+
+        for min_value, max_value, expected in (
+            (0, threshold, rows[:2]),
+            (threshold, threshold + 256, rows[1:]),
+        ):
+            with self.subTest(min_value=min_value, max_value=max_value):
+                op = SpecifiedNumericFieldFilter(
+                    field_key='event.timestamp_ns',
+                    min_value=min_value,
+                    max_value=max_value,
+                )
+                self._run_specified_numeric_field_filter(dataset, expected, op)
+
     def test_case(self):
 
         ds_list = [{
