@@ -76,6 +76,10 @@ class SpecifiedNumericFieldFilter(Filter):
 
         field_value = sample[Fields.stats][self.field_key]
 
+        # Converting a Python integer to float can round it across a range boundary.
+        if isinstance(field_value, int):
+            return self.get_keep_boolean(field_value, self.min_value, self.max_value)
+
         if is_number(field_value):
             field_value = float(field_value)
             return self.get_keep_boolean(field_value, self.min_value, self.max_value)
