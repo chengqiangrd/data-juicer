@@ -47,6 +47,17 @@ class CommonUtilsTest(DataJuicerTestCaseBase):
         self.assertEqual(nested_access({'a': [{'b': 1}]}, 'a.0.b', digit_allowed=True), 1)
         self.assertEqual(nested_access({'a': [{'b': 1}]}, 'a.0.b', digit_allowed=False), None)
 
+    def test_nested_access_numeric_string_keys(self):
+        self.assertEqual(nested_access({'stats': {'2025': 11, '2026': 12}}, 'stats.2025'), 11)
+        self.assertIs(nested_access({'a': [{'01': False}]}, 'a.0.01'), False)
+        self.assertEqual(nested_access({'²': 'literal'}, '²'), 'literal')
+
+    def test_nested_access_preserves_integer_key_precedence(self):
+        data = {'1': 'string', 1: 'integer'}
+        self.assertEqual(nested_access(data, '1'), 'integer')
+        self.assertEqual(nested_access(data, '1', digit_allowed=False), 'string')
+        self.assertIsNone(nested_access([10], '²'))
+
     def test_is_string_list(self):
         self.assertTrue(is_string_list(['a', 'b', 'c']))
         self.assertFalse(is_string_list([1, 2, 3]))

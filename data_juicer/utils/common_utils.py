@@ -3,6 +3,7 @@ import hashlib
 import inspect
 import sys
 import warnings
+from collections.abc import Mapping
 
 import numpy as np
 from loguru import logger
@@ -63,15 +64,17 @@ def nested_access(data, path, digit_allowed=True):
     :param path: A dot-separated string representing the path to access.
                     This can include numeric indices when accessing list
                     elements.
-    :param digit_allowed: Allow transferring string to digit.
-    :return: The value located at the specified path, or raises a KeyError
-                or IndexError if the path does not exist.
+    :param digit_allowed: Allow converting decimal path components to integers.
+                    For a mapping, use the literal string key if no integer key exists.
+    :return: The value located at the specified path, or None if it cannot be accessed.
     """
     keys = path.split(".")
     for key in keys:
-        # Convert string keys to integers if they are numeric
-        key = int(key) if key.isdigit() and digit_allowed else key
         try:
+            if digit_allowed and key.isdecimal():
+                index = int(key)
+                if not isinstance(data, Mapping) or index in data or key not in data:
+                    key = index
             data = data[key]
         except Exception:
             logger.warning(f"Unaccessible dot-separated path: {path}!")
